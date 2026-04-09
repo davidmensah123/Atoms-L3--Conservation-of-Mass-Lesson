@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry: Conservation of Mass - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fcfaff;
+            color: #1e293b;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-action {
+            background-color: #6366f1;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .analysis-input {
+            border-bottom: 2px solid #94a3b8;
+            background: transparent;
+            outline: none;
+            padding: 2px 5px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .marker {
+            font-weight: 800;
+            margin-left: 8px;
+            font-size: 1.2rem;
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .balance-reading {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #22c55e;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: inset 0 0 10px rgba(34, 197, 94, 0.2);
+        }
+
+        @keyframes steam {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-40px) scale(1.5); opacity: 0; }
+        }
+        .gas-particle { animation: steam 2s infinite ease-out; }
+        .hidden-particle { display: none; }
+
+        @keyframes magnesium-glow {
+            0% { filter: brightness(1) drop-shadow(0 0 0px white); }
+            50% { filter: brightness(5) drop-shadow(0 0 20px white); }
+            100% { filter: brightness(1) drop-shadow(0 0 0px white); }
+        }
+        .reaction-glow { animation: magnesium-glow 1.5s ease-in-out; }
+
+        @keyframes flicker {
+            0% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1) translateX(-1px); }
+            100% { opacity: 0.9; transform: scale(1); }
+        }
+        .flame-active { animation: flicker 0.2s infinite; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-5xl md:text-7xl font-extrabold text-indigo-900 mb-4 tracking-tighter uppercase">Conservation of Mass</h1>
+            <div class="flex flex-wrap justify-center gap-4 text-sm font-bold uppercase tracking-widest text-slate-500">
+                <span>Reactants</span> • <span>Products</span> • <span>Equations</span> • <span>Data Analysis</span>
+            </div>
+        </header>
+
+        <!-- Learning Objectives -->
+        <div class="card border-l-8 border-indigo-600">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">🎯 Learning Objectives</h2>
+            <ul class="list-disc list-inside space-y-2 text-slate-600">
+                <li>State the Law of Conservation of Mass.</li>
+                <li>Calculate the mass of reactants and products in a chemical reaction.</li>
+                <li>Analyse data from gas-releasing and oxidation investigations.</li>
+            </ul>
+        </div>
+
+        <!-- Section 1: The Core Concept -->
+        <section class="card">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-6">1. Is Mass Created or Destroyed?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <div class="space-y-4">
+                    <p>The <strong>Law of Conservation of Mass</strong> states that atoms cannot be created or destroyed in a reaction. They are simply rearranged to form new substances.</p>
+                    <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 text-center">
+                        <p class="font-bold text-indigo-900 text-lg">Total Mass of Reactants</p>
+                        <p class="text-3xl my-2">⚖️ =</p>
+                        <p class="font-bold text-indigo-900 text-lg">Total Mass of Products</p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-8 rounded-3xl text-center border relative shadow-inner">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase mb-6">The Balance of Atoms</h4>
+                    <svg viewBox="0 0 200 120">
+                        <!-- Balance Base -->
+                        <path d="M40 100 L160 100 L100 40 Z" fill="#e2e8f0" stroke="#94a3b8" />
+                        <!-- Balance Beam -->
+                        <line x1="20" y1="50" x2="180" y2="50" stroke="#475569" stroke-width="4" />
+                        <!-- Left Tray -->
+                        <g>
+                            <path d="M20 50 L20 80 Q50 90 80 80 L80 50" fill="none" stroke="#94a3b8" />
+                            <circle cx="40" cy="70" r="5" fill="#ef4444" /><circle cx="60" cy="70" r="5" fill="#ef4444" />
+                            <circle cx="50" cy="60" r="5" fill="#3b82f6" />
+                            <text x="50" y="110" text-anchor="middle" font-size="8" font-weight="bold">REACTANTS</text>
+                        </g>
+                        <!-- Right Tray -->
+                        <g>
+                            <path d="M120 50 L120 80 Q150 90 180 80 L180 50" fill="none" stroke="#94a3b8" />
+                            <circle cx="140" cy="70" r="5" fill="#ef4444" /><circle cx="160" cy="70" r="5" fill="#ef4444" />
+                            <circle cx="150" cy="60" r="5" fill="#3b82f6" />
+                            <text x="150" y="110" text-anchor="middle" font-size="8" font-weight="bold">PRODUCTS</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Experiment A - Oxidation -->
+        <section class="card border-t-8 border-orange-500">
+            <h2 class="text-3xl font-bold text-orange-900 mb-6">2. Lab: Burning Magnesium</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="space-y-4">
+                    <p class="text-sm text-slate-600 mb-4">A student burnt magnesium ribbon in air and observed the change in mass within a crucible.</p>
+                    
+                    <div class="bg-slate-900 p-6 rounded-3xl text-center relative overflow-hidden flex flex-col justify-center mb-6">
+                        <svg viewBox="0 0 100 100" class="h-40 mx-auto mb-4" id="sim-svg">
+                            <!-- Tripod/Gauze -->
+                            <line x1="20" y1="85" x2="35" y2="65" stroke="#475569" stroke-width="2" />
+                            <line x1="80" y1="85" x2="65" y2="65" stroke="#475569" stroke-width="2" />
+                            <rect x="30" y="65" width="40" height="2" fill="#475569" />
+                            
+                            <!-- Bunsen Burner -->
+                            <rect x="45" y="80" width="10" height="15" fill="#94a3b8" />
+                            <rect x="42" y="95" width="16" height="3" fill="#475569" />
+                            <path id="bunsen-flame" d="M50 78 L46 70 Q50 58 54 70 Z" fill="#3b82f6" opacity="0" class="flame-active" />
+                            
+                            <!-- Crucible -->
+                            <path d="M35 65 L38 50 Q50 45 62 50 L65 65 Z" fill="#e2e8f0" stroke="#94a3b8" />
+                            <path d="M38 50 Q50 43 62 50" fill="none" stroke="#94a3b8" />
+                            
+                            <!-- Magnesium Ribbon/Powder -->
+                            <path id="mg-content" d="M42 58 Q50 55 58 58" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+                        </svg>
+                        <div class="flex flex-col items-center gap-3">
+                            <div class="balance-reading" id="sim-mass">25.00 g</div>
+                            <div class="flex gap-2">
+                                <button onclick="startMagSim()" id="btn-heat" class="bg-orange-600 hover:bg-orange-500 text-white text-[10px] font-bold px-4 py-2 rounded-full transition">Heat Crucible</button>
+                                <button onclick="resetMagSim()" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-bold px-4 py-2 rounded-full transition">Reset Lab</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-orange-50 p-4 rounded-xl border border-orange-100 space-y-4">
+                        <div class="text-sm">
+                            <strong>Equation Challenge:</strong><br>
+                            2Mg + O<sub>2</sub> → <input type="text" id="eq-1" class="analysis-input w-24" placeholder="???">
+                        </div>
+                        <div class="text-sm">
+                            <strong>Calculation:</strong><br>
+                            How much Oxygen reacted?<br>
+                            <input type="number" id="calc-ox" class="analysis-input w-20" step="0.01"> g
+                        </div>
+                        <button onclick="checkMagnesium()" class="btn-action bg-orange-600 w-full">Verify Results</button>
+                        <p id="mag-fb" class="font-bold text-center text-xs h-4"></p>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div class="bg-indigo-900 p-6 rounded-3xl text-white shadow-xl">
+                        <h4 class="font-bold text-indigo-300 mb-4 uppercase tracking-widest text-sm text-center">Experimental Observation</h4>
+                        <p class="text-sm leading-relaxed text-indigo-100">
+                            The initial mass was <strong>25.00g</strong>. After heating, the mass increased to <strong>25.96g</strong>. 
+                            The mass increases because Oxygen atoms from the air are being chemically bonded to the Magnesium.
+                        </p>
+                        <div class="mt-6 flex justify-center">
+                            <div class="grid grid-cols-3 gap-2 items-center text-center">
+                                <div class="p-2 bg-white/10 rounded-lg">
+                                    <span class="block text-lg">Mg</span>
+                                    <span class="text-[10px] text-indigo-300">Solid</span>
+                                </div>
+                                <div class="text-xl">+</div>
+                                <div class="p-2 bg-white/10 rounded-lg border border-orange-500/50">
+                                    <span class="block text-lg">O<sub>2</sub></span>
+                                    <span class="text-[10px] text-orange-300">Air Gas</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Experiment B - Escaping Gas -->
+        <section class="card border-t-8 border-blue-500">
+            <h2 class="text-3xl font-bold text-blue-900 mb-6">3. Lab: Marble Chips & Acid (Reaction with Gas)</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="space-y-4">
+                    <div class="bg-slate-900 p-8 rounded-3xl text-center relative overflow-hidden flex flex-col justify-center">
+                        <h4 class="text-xs font-bold text-blue-400 uppercase mb-4">Live Reaction Scale</h4>
+                        <svg viewBox="0 0 100 120" class="h-48 mx-auto relative">
+                            <!-- Flask -->
+                            <path d="M40 20 L40 40 L20 100 L80 100 L60 40 L60 20 Z" fill="white" stroke="#64748b" stroke-width="1.5" />
+                            <!-- Liquid & Chips -->
+                            <path d="M25 85 L75 85 L80 100 L20 100 Z" fill="#bfdbfe" opacity="0.6" />
+                            <circle cx="40" cy="95" r="3" fill="#64748b" />
+                            <circle cx="50" cy="92" r="4" fill="#64748b" />
+                            <circle cx="65" cy="96" r="3" fill="#64748b" />
+                            <!-- Cotton Wool -->
+                            <path d="M38 20 Q50 10 62 20 Q55 25 45 25 Z" fill="#e2e8f0" stroke="#94a3b8" />
+                            <!-- Bubbles/Gas (Hidden by default) -->
+                            <g id="gas-bubbles" class="hidden">
+                                <circle cx="45" cy="15" r="2" fill="#94a3b8" class="gas-particle" />
+                                <circle cx="55" cy="5" r="3" fill="#94a3b8" class="gas-particle" style="animation-delay: 0.5s" />
+                                <circle cx="50" cy="-5" r="2" fill="#94a3b8" class="gas-particle" style="animation-delay: 1.2s" />
+                            </g>
+                        </svg>
+                        <div class="flex flex-col items-center gap-3 mt-4">
+                            <div class="balance-reading" id="marble-mass">200.00 g</div>
+                            <div class="flex gap-2">
+                                <button onclick="startMarbleSim()" id="btn-react" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold px-4 py-2 rounded-full transition">Start Reaction</button>
+                                <button onclick="resetMarbleSim()" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-bold px-4 py-2 rounded-full transition">Reset Flask</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-xs text-slate-500 italic text-center">Equation: Calcium carbonate + Hydrochloric acid → Calcium chloride + Water + Carbon dioxide</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-blue-50 p-6 rounded-3xl border border-blue-100">
+                        <h4 class="font-bold text-blue-800 text-xs uppercase mb-4 tracking-widest text-center underline">Experiment Analysis</h4>
+                        <div class="space-y-4 text-xs">
+                            <div>
+                                <p class="mb-1 font-bold">1. What is the name of apparatus the reaction took place in?</p>
+                                <div class="flex items-center">
+                                    <input type="text" id="q-app" class="analysis-input w-full" placeholder="e.g. Beaker, Test Tube...">
+                                    <span id="m-app" class="marker"></span>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="mb-1 font-bold">2. Why was mouth of the apparatus plugged with cotton wool?</p>
+                                <div class="flex items-center">
+                                    <select id="q-wool" class="bg-white border rounded px-2 py-1 outline-none w-full">
+                                        <option value="">Select reason...</option>
+                                        <option value="w1">To keep air out</option>
+                                        <option value="correct">To stop liquid splashing out but let gas escape</option>
+                                        <option value="w2">To keep the flask warm</option>
+                                    </select>
+                                    <span id="m-wool" class="marker"></span>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="mb-1 font-bold">3. What gas was given off in the reaction?</p>
+                                <div class="flex items-center">
+                                    <input type="text" id="q-gas" class="analysis-input w-full" placeholder="Chemical name...">
+                                    <span id="m-gas" class="marker"></span>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="mb-1 font-bold">4. Expected final mass on the scale?</p>
+                                <div class="flex items-center justify-center gap-4 py-1">
+                                    <label class="flex items-center gap-1"><input type="radio" name="m-choice" value="200.2"> 200.2g</label>
+                                    <label class="flex items-center gap-1"><input type="radio" name="m-choice" value="199.0"> 199.0g</label>
+                                    <label class="flex items-center gap-1"><input type="radio" name="m-choice" value="210.0"> 210.0g</label>
+                                    <span id="m-mass-q" class="marker"></span>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="mb-1 font-bold">5. Explain your answer to question 4:</p>
+                                <div class="flex items-center">
+                                    <input type="text" id="q-expl" class="analysis-input w-full" placeholder="Mass was lost because...">
+                                    <span id="m-expl" class="marker"></span>
+                                </div>
+                            </div>
+                            <button onclick="checkMarbleSuite()" class="btn-action bg-blue-600 w-full mt-2">Check My Analysis</button>
+                            <div id="marble-suggested" class="hidden bg-white p-4 mt-4 rounded-xl border text-[10px] text-slate-500">
+                                <strong>Suggested Answers:</strong><br>
+                                1. Conical flask. 2. To stop liquid splashing out but let gas escape. 3. Carbon dioxide. 4. 199g. 5. Gas has mass and it escaped into the air.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Missing Mass Matrix -->
+        <section class="card">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-6">4. Task: Missing Mass Matrix</h2>
+            <p class="text-sm mb-8 text-slate-500 italic text-center">Calculate the unknown mass to satisfy the Law of Conservation.</p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse text-center">
+                    <thead>
+                        <tr class="bg-indigo-50 text-indigo-900">
+                            <th class="p-4 border">Reaction Equation</th>
+                            <th class="p-4 border">Reactant Mass</th>
+                            <th class="p-4 border">Product Mass</th>
+                            <th class="p-4 border">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="p-4 border font-mono">C + O<sub>2</sub> → CO<sub>2</sub></td>
+                            <td class="p-4 border">1.2g + 3.2g</td>
+                            <td class="p-4 border"><input type="number" id="mat-1" class="analysis-input w-16" step="0.1"> g</td>
+                            <td id="res-1" class="p-4 border font-bold"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border font-mono">CaCO<sub>3</sub> → CaO + CO<sub>2</sub></td>
+                            <td class="p-4 border">5.0g</td>
+                            <td class="p-4 border"><input type="number" id="mat-2" class="analysis-input w-12" step="0.1">g + 2.2g</td>
+                            <td id="res-2" class="p-4 border font-bold"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border font-mono">CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O</td>
+                            <td class="p-4 border"><input type="number" id="mat-3" class="analysis-input w-12" step="0.1">g + 6.4g</td>
+                            <td class="p-4 border">4.4g + 3.6g</td>
+                            <td id="res-3" class="p-4 border font-bold"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border font-mono">4Fe + 3O<sub>2</sub> → 2Fe<sub>2</sub>O<sub>3</sub></td>
+                            <td class="p-4 border">8.93g + <input type="number" id="mat-4" class="analysis-input w-16" step="0.01">g</td>
+                            <td class="p-4 border">12.77g</td>
+                            <td id="res-4" class="p-4 border font-bold"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-8 text-center">
+                <button onclick="checkMatrix()" class="btn-action">Verify All Calculations</button>
+            </div>
+        </section>
+
+        <!-- Final Plenary -->
+        <section class="card bg-indigo-900 text-white text-center">
+            <h2 class="text-3xl font-bold mb-8 text-indigo-300 uppercase tracking-tighter">Final Knowledge Check</h2>
+            <div class="max-w-xl mx-auto space-y-4 text-sm">
+                <div class="flex items-center justify-between p-3 bg-white/10 rounded-xl">
+                    <span>1. Mass can be created in some reactions.</span>
+                    <select id="p1" class="bg-indigo-800 text-white rounded px-2 outline-none">
+                        <option value="">...</option><option value="false">False</option><option value="true">True</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-white/10 rounded-xl">
+                    <span>2. If product mass decreases, a gas was likely lost.</span>
+                    <select id="p2" class="bg-indigo-800 text-white rounded px-2 outline-none">
+                        <option value="">...</option><option value="true">True</option><option value="false">False</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-white/10 rounded-xl">
+                    <span>3. Magnesium + Oxygen → Magnesium oxide.</span>
+                    <select id="p3" class="bg-indigo-800 text-white rounded px-2 outline-none">
+                        <option value="">...</option><option value="true">True</option><option value="false">False</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-white/10 rounded-xl">
+                    <span>4. Reactant mass is always less than product mass.</span>
+                    <select id="p4" class="bg-indigo-800 text-white rounded px-2 outline-none">
+                        <option value="">...</option><option value="false">False</option><option value="true">True</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="checkPlenary()" class="btn-action bg-white text-indigo-900 mt-12 px-12 text-lg">Mark Plenary</button>
+            <div id="plenary-score" class="mt-6 text-3xl font-bold text-indigo-300 h-10"></div>
+        </section>
+
+    </div>
+
+    <footer class="py-12 bg-slate-100 text-center text-slate-400 text-xs uppercase tracking-widest border-t border-slate-200">
+        <p>© 2026 Chemistry Mastery Interactive Series</p>
+    </footer>
+
+    <script>
+        // Section 2: Magnesium Sim
+        function startMagSim() {
+            const btn = document.getElementById('btn-heat');
+            const flame = document.getElementById('bunsen-flame');
+            const content = document.getElementById('mg-content');
+            const massDisplay = document.getElementById('sim-mass');
+            
+            btn.disabled = true;
+            flame.style.opacity = "1";
+            
+            setTimeout(() => {
+                content.classList.add('reaction-glow');
+                
+                let currentMass = 25.00;
+                const interval = setInterval(() => {
+                    currentMass += 0.04;
+                    massDisplay.innerText = currentMass.toFixed(2) + " g";
+                    if (currentMass >= 25.96) {
+                        clearInterval(interval);
+                        massDisplay.innerText = "25.96 g";
+                        content.style.stroke = "white"; 
+                        flame.style.opacity = "0";
+                    }
+                }, 100);
+            }, 1000);
+        }
+
+        function resetMagSim() {
+            const btn = document.getElementById('btn-heat');
+            const flame = document.getElementById('bunsen-flame');
+            const content = document.getElementById('mg-content');
+            const massDisplay = document.getElementById('sim-mass');
+            
+            btn.disabled = false;
+            flame.style.opacity = "0";
+            content.classList.remove('reaction-glow');
+            content.style.stroke = "#94a3b8";
+            massDisplay.innerText = "25.00 g";
+        }
+
+        // Section 3: Marble Chips Sim
+        function startMarbleSim() {
+            const btn = document.getElementById('btn-react');
+            const bubbles = document.getElementById('gas-bubbles');
+            const massDisplay = document.getElementById('marble-mass');
+            
+            btn.disabled = true;
+            bubbles.classList.remove('hidden');
+            
+            let currentMass = 200.00;
+            const interval = setInterval(() => {
+                currentMass -= 0.05;
+                massDisplay.innerText = currentMass.toFixed(2) + " g";
+                if (currentMass <= 199.00) {
+                    clearInterval(interval);
+                    massDisplay.innerText = "199.00 g";
+                    bubbles.classList.add('hidden');
+                }
+            }, 100);
+        }
+
+        function resetMarbleSim() {
+            document.getElementById('btn-react').disabled = false;
+            document.getElementById('gas-bubbles').classList.add('hidden');
+            document.getElementById('marble-mass').innerText = "200.00 g";
+        }
+
+        function checkMarbleSuite() {
+            const markInput = (id, markerId, keywords) => {
+                const val = document.getElementById(id).value.toLowerCase();
+                const m = document.getElementById(markerId);
+                const found = keywords.some(k => val.includes(k));
+                m.innerText = found ? "✓" : "✗";
+                m.style.color = found ? "#10b981" : "#f43f5e";
+                return found;
+            };
+
+            const markSelect = (id, markerId, correct) => {
+                const val = document.getElementById(id).value;
+                const m = document.getElementById(markerId);
+                const isCorrect = val === correct;
+                m.innerText = isCorrect ? "✓" : "✗";
+                m.style.color = isCorrect ? "#10b981" : "#f43f5e";
+                return isCorrect;
+            };
+
+            const markRadio = (name, markerId, correct) => {
+                const selected = document.querySelector(`input[name="${name}"]:checked`)?.value;
+                const m = document.getElementById(markerId);
+                const isCorrect = selected === correct;
+                m.innerText = isCorrect ? "✓" : "✗";
+                m.style.color = isCorrect ? "#10b981" : "#f43f5e";
+                return isCorrect;
+            };
+
+            markInput('q-app', 'm-app', ['flask', 'conical']);
+            markSelect('q-wool', 'm-wool', 'correct');
+            markInput('q-gas', 'm-gas', ['carbon dioxide', 'co2']);
+            markRadio('m-choice', 'm-mass-q', '199.0');
+            markInput('q-expl', 'm-expl', ['escape', 'gas', 'lost', 'mass']);
+
+            document.getElementById('marble-suggested').classList.remove('hidden');
+        }
+
+        function checkMagnesium() {
+            const eq = document.getElementById('eq-1').value.trim().toUpperCase();
+            const ox = parseFloat(document.getElementById('calc-ox').value);
+            const fb = document.getElementById('mag-fb');
+            
+            if (eq === '2MGO' || eq === 'MGO') {
+                if (ox === 0.96) {
+                    fb.innerText = "✓ Perfect! Mass of Oxygen = 25.96 - 25.00 = 0.96g";
+                    fb.className = "font-bold text-center text-xs text-emerald-500 h-4";
+                } else {
+                    fb.innerText = "Check your subtraction: 25.96 - 25.00";
+                    fb.className = "font-bold text-center text-xs text-rose-500 h-4";
+                }
+            } else {
+                fb.innerText = "Incorrect formula. Magnesium + Oxygen → Magnesium oxide";
+                fb.className = "font-bold text-center text-xs text-rose-500 h-4";
+            }
+        }
+
+        function checkMatrix() {
+            const answers = [4.4, 2.8, 1.6, 3.84];
+            for(let i=1; i<=4; i++) {
+                const val = parseFloat(document.getElementById('mat-' + i).value);
+                const el = document.getElementById('res-' + i);
+                if (val === answers[i-1]) {
+                    el.innerText = "✓ Correct";
+                    el.style.color = "#10b981";
+                } else {
+                    el.innerText = "✗ Try again";
+                    el.style.color = "#ef4444";
+                }
+            }
+        }
+
+        function checkPlenary() {
+            let score = 0;
+            if (document.getElementById('p1').value === 'false') score++;
+            if (document.getElementById('p2').value === 'true') score++;
+            if (document.getElementById('p3').value === 'true') score++;
+            if (document.getElementById('p4').value === 'false') score++;
+            
+            const res = document.getElementById('plenary-score');
+            res.innerText = `Final Score: ${score}/4`;
+        }
+    </script>
+</body>
+</html>
